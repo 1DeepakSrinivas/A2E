@@ -27,6 +27,8 @@ sudo dphys-swapfile swapoff
 sudo systemctl disable dphys-swapfile
 ```
 
+To free memory for the 1.2B model, install `zram-tools` (about 256 MiB, lz4). The Pi host file sets `reserve_mb = 48`.
+
 The 1.2B model only fits on the 1 GB Pi when almost nothing else holds memory. Its 4-bit weights are about 700 MiB and are mapped from the file, so they must stay in the page cache. Boot to the console and give the GPU the minimum, then reboot.
 
 ```bash
@@ -80,7 +82,7 @@ Use this route only when the Pi cannot build, for example because it runs out of
 
 **A run stops with "cannot start the run".** Before the first attempt, the run checks every model file of the suite and the llama-server binary, and lists each one that is missing or not built from the pinned commit. Relative paths start at the repository root, which the error names, so a model in a subfolder such as `models/native` is not found. Move the files into `host.models_dir` or point that setting at their folder, run `./setup.sh` for llama-server and `a2e models fetch` for model files. Pass `--allow-missing-model` only when you want the run to continue and record that model's attempts as failures.
 
-**Pi baseline refuses to run.** The message says swap must be disabled. Turn swap off as in section 1.
+**Pi baseline refuses to run.** The message says disk swap must be disabled. Turn off the swap file as in section 1. zram swap is allowed.
 
 **`Undervoltage detected!` in `dmesg`, or `vcgencmd get_throttled` is not `0x0`.** The power supply is too weak, and the CPU is throttled, so the timings are not usable. Use a supply rated for the Pi 3B+ and a short cable. A USB drive on the same supply adds load.
 

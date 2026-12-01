@@ -74,12 +74,31 @@ pub fn machine(r: &Settings) -> Result<Value> {
     if device != detected {
         bail!("configured device does not match detected hardware");
     }
-    if device == "pi3bplus" && (std::env::consts::ARCH != "aarch64" || s.total_swap() != 0) {
-        bail!("Pi baseline requires 64-bit Linux with swap disabled");
+    if device == "pi3bplus" && (std::env::consts::ARCH != "aarch64" || disk_swap_bytes() != 0) {
+        bail!("Pi baseline requires 64-bit Linux with disk swap disabled; zram is allowed");
     }
     Ok(
-        json!({"device":device,"arch":std::env::consts::ARCH,"os":System::long_os_version(),"total_memory_bytes":s.total_memory(),"available_memory_bytes":s.available_memory(),"swap_total_bytes":s.total_swap(),"kernel":System::kernel_version(),"cpu_threads":std::thread::available_parallelism().map(usize::from).ok()}),
+        json!({"device":device,"arch":std::env::consts::ARCH,"os":System::long_os_version(),"total_memory_bytes":s.total_memory(),"available_memory_bytes":s.available_memory(),"swap_total_bytes":s.total_swap(),"disk_swap_bytes":disk_swap_bytes(),"kernel":System::kernel_version(),"cpu_threads":std::thread::available_parallelism().map(usize::from).ok()}),
     )
+}
+/// Bytes of swap on devices other than zram, read from /proc/swaps.
+pub fn disk_swap_bytes() -> u64 {
+    std::fs::read_to_string("/proc/swaps")
+        .map(|t| disk_swap_from(&t))
+        .unwrap_or(0)
+}
+/// Sums the size column (KiB) of swap entries that are not zram devices.
+fn disk_swap_from(table: &str) -> u64 {
+    table
+        .lines()
+        .skip(1)
+        .filter_map(|l| {
+            let mut f = l.split_whitespace();
+            let name = f.next()?;
+            let kib: u64 = f.nth(1)?.parse().ok()?;
+            (!name.starts_with("/dev/zram")).then_some(kib * 1024)
+        })
+        .sum()
 }
 pub fn fault_counts(pid: u32) -> Option<(u64, u64)> {
     let s = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
@@ -571,6 +590,13 @@ impl Drop for Monitor {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn disk_swap_ignores_zram() {
+        let t = "Filename Type Size Used Priority\n/dev/zram0 partition 262140 0 100\n";
+        assert_eq!(super::disk_swap_from(t), 0);
+        let t = format!("{t}/var/swap file 1024 0 -2\n");
+        assert_eq!(super::disk_swap_from(&t), 1024 * 1024);
+    }
     use super::*;
 
     #[test]
