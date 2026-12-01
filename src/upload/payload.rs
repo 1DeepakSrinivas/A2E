@@ -14,6 +14,7 @@ use anyhow::Result;
 use serde_json::{json, Value};
 use std::path::Path;
 
+/// Samples per request when a body is split.
 const SAMPLE_CHUNK: usize = 5_000;
 
 /// Identity of one attempt.

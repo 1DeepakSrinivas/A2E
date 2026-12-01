@@ -2,8 +2,6 @@
 //!
 //! Each domain module (`fs`, `store`, `db`, `misc`, `web`, ...) owns its handlers and registers
 //! them by tool name. A module that keeps task state also provides `initialize` and `snapshot`.
-//! To add a domain, add the module, then list it in `registry`, `Builtins::initialize` and
-//! `Builtins::snapshot`.
 
 mod db;
 mod files;

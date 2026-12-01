@@ -143,7 +143,7 @@ impl Web {
         }
         Ok(())
     }
-    /// Stable source IDs across search and retrieval.
+    /// Search results for `query`, with source IDs that `fetch` also uses.
     pub fn search(&mut self, query: &str) -> Result<Value> {
         let pages = if self.live {
             self.take_request()?;

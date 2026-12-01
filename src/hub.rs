@@ -1,4 +1,4 @@
-//! Hugging Face lookups and downloads, so any single-file GGUF can become a pinned model.
+//! Hugging Face lookups and downloads of single-file GGUF models.
 
 use crate::config::Model;
 use anyhow::{bail, Context, Result};
@@ -148,7 +148,7 @@ pub fn pick<'a>(files: &'a [File], quant: Option<&str>, file: Option<&str>) -> R
     )
 }
 
-/// Looks up the newest commit of `repo` and the file to use.
+/// Looks up the current commit of `repo`'s default branch and the file to use.
 pub fn resolve(repo: &str, quant: Option<&str>, file: Option<&str>) -> Result<Found> {
     let url = format!("{}/api/models/{repo}?blobs=true", endpoint());
     let response = authorized(client(30)?.get(&url))
@@ -254,7 +254,7 @@ pub fn download(found: &Found, dest: &Path, seconds: u64, max_bytes: u64) -> Res
     let hash = crate::hash_file(&part)?;
     if let Some(expected) = &found.file.sha256 {
         if *expected != hash {
-            // A bad partial file would fail again on resume
+            // Remove the partial file on a hash mismatch
             let _ = std::fs::remove_file(&part);
             bail!("download hash mismatch for {}", found.file.name);
         }

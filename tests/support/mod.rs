@@ -22,8 +22,7 @@ use std::{
     time::Duration,
 };
 
-/// Characters per token for the estimating server. Below the usual 3.5 to 4 of
-/// JSON-heavy prompts, so the estimate errs toward a larger prompt.
+/// Characters per token for the estimating server.
 #[allow(dead_code)]
 pub const CHARS_PER_TOKEN: f64 = 3.2;
 
@@ -35,8 +34,8 @@ pub struct MockServer {
     handle: Option<thread::JoinHandle<()>>,
 }
 impl MockServer {
-    /// A server whose `/tokenize` estimates the prompt length from its characters,
-    /// so the context budget is exercised. `new` always reports `prompt_tokens`.
+    /// A server whose `/tokenize` estimates the prompt length from its characters.
+    /// `new` reports `prompt_tokens` when it is above 0 and estimates otherwise.
     #[allow(dead_code)]
     pub fn estimating(outputs: Vec<String>) -> Self {
         Self::new(outputs, 0, Duration::ZERO)

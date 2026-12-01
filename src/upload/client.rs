@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
 
+/// Largest Worker reply read, in bytes (1 MiB).
 const REPLY_BYTES: usize = 1 << 20;
 
 /// One write call; stored as a file in the outbox.

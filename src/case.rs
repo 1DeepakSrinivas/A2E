@@ -302,7 +302,7 @@ pub fn load_all(selectors: &[PathBuf]) -> Result<Vec<Case>> {
     }
     Ok(cases)
 }
-/// Counts by category and split with the tool range, for `cases list`.
+/// Case total, counts by category and split, and the set of tags, for `cases list`.
 pub fn summary(cases: &[Case]) -> Value {
     let mut by: BTreeMap<Category, [usize; 2]> = BTreeMap::new();
     for c in cases {

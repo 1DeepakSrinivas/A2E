@@ -13,7 +13,8 @@ impl Progress {
         Self { bar: None }
     }
 
-    /// A bar for `total` attempts, redrawn at most once a second to keep the run quiet.
+    /// A bar for `total` attempts, redrawn at most once a second; plain lines when stderr is not
+    /// a terminal or `NO_COLOR` is set.
     pub fn new(total: u64) -> Self {
         if !std::io::stderr().is_terminal() || std::env::var_os("NO_COLOR").is_some() {
             return Self::plain();

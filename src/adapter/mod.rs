@@ -1,7 +1,6 @@
 //! Tool call formats for the supported model families.
 //!
-//! Each format implements `ModelFormat` in its own file. To add one, write that file, then add the
-//! format to `FORMATS` and an `Adapter` constant below. The shared parsing rules, prompt
+//! Each format implements `ModelFormat` in its own file. The shared parsing rules, prompt
 //! requests and grammar assembly live here.
 
 mod functiongemma;
@@ -18,7 +17,7 @@ use serde_json::{json, Value};
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Call {
     pub name: String,
-    /// Small models often write `parameters`, or leave the key out for a tool with no arguments
+    /// Also read from `parameters`; null when the key is missing.
     #[serde(default, alias = "parameters")]
     pub arguments: Value,
 }
@@ -44,7 +43,7 @@ pub trait ModelFormat: Sync {
     fn normalize_prompt(&self, prompt: String) -> String {
         prompt
     }
-    /// Version of the parsing rules for this format. Bump it when parsing changes; it is part of the study id.
+    /// Version of the parsing rules for this format; part of the study id.
     fn parse_rules(&self) -> u32 {
         3
     }

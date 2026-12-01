@@ -29,7 +29,8 @@ impl Outbox {
         std::fs::create_dir_all(dir.join("rejected"))?;
         Ok(Self { dir })
     }
-    /// Writes the request durably under a name that sorts in posting order.
+    /// Writes the request to a temp file, then renames it to a name that sorts in posting order.
+    /// The file is not synced to disk.
     pub fn push(&self, r: &Request) -> Result<()> {
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let n = SEQUENCE.fetch_add(1, Ordering::Relaxed);

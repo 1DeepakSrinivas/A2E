@@ -30,7 +30,7 @@ pub struct Resume {
     loads: HashMap<String, u32>,
 }
 impl Resume {
-    /// Reads the file if present; an unreadable trailing line is ignored.
+    /// Reads the file if present; any line that does not parse is skipped with a warning.
     pub fn open(path: &Path) -> Result<Self> {
         if let Some(p) = path.parent() {
             std::fs::create_dir_all(p)?;
@@ -107,7 +107,7 @@ impl Resume {
         );
         Ok(())
     }
-    /// Id for the next model load of a study, recorded so a resumed study never reuses it.
+    /// Appends a load record and returns the id for the next model load of a study.
     pub fn next_load_id(&mut self, study: &str) -> Result<String> {
         self.append(&Line::Load {
             study: study.into(),

@@ -1,6 +1,6 @@
 //! Outcome checks over observed calls, final tool state, and the answer.
 //!
-//! Argument matching is tolerant. Failure classes support error analysis.
+//! Argument matching is tolerant, and each failed check gets a failure class.
 
 pub mod check;
 pub mod checks;
@@ -70,7 +70,7 @@ pub fn values_match(expected: &Value, actual: &Value, mode: MatchMode, tol: f64)
                     .zip(a)
                     .all(|(ev, av)| values_match(ev, av, mode, tol))
         }
-        // "3" and 3 name the same value; tools and models disagree on the type
+        // A numeric string matches the same number
         (Value::String(e), Value::Number(_)) => e
             .trim()
             .parse::<f64>()
@@ -98,7 +98,7 @@ pub(crate) fn found(pattern: &str, text: &str) -> bool {
 /// Wording that marks an answer as a request for information rather than a result.
 const REQUEST: &str = r"(?i)\?|\b(which|what|where|when|who|whom|how (many|much|long|far)|could you|can you|would you|will you|specify|provide|clarify|confirm|tell me|let me know|(i|i'll|i will|i would|i'd|we) need|missing|unclear|unspecified|not (specified|provided|given|stated|mentioned|clear|sure)|(didn't|did not|haven't|have not) (specify|specified|provide|provided|say|said|mention|mentioned|give|given)|no .{0,40}\b(was|were|is|has been) (specified|provided|given|stated|mentioned))\b";
 /// True when the answer asks for information and names one of the topics.
-/// Topics match whole words, ignoring case and a plural `s`.
+/// Topics match whole words, ignoring case and a plural `s` or `es`.
 pub fn asks_for(topics: &[String], answer: &str) -> bool {
     found(REQUEST, answer)
         && topics.iter().any(|t| {

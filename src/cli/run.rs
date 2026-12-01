@@ -126,7 +126,8 @@ pub fn plan(config_path: &Path, args: &PlanArgs) -> Result<Value> {
     a2e::runner::plan(&l.config, &l.suite, &cases, &Catalog::load(&args.tools)?)
 }
 
-/// Total attempts the plan lists, counting cases that do not apply, which the runner also steps over.
+/// Total attempts the plan lists: (cases + not applicable cases) * (warmup + repeats), summed
+/// over groups.
 pub fn total_attempts(plan: &Value, suite: &Suite) -> u64 {
     let per_case = (suite.warmup + suite.repeats) as u64;
     plan["groups"]

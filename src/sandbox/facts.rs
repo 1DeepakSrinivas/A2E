@@ -1,6 +1,6 @@
 //! Planted files with fixed contents: answers, near-duplicates, traps, and limit cases.
 //!
-//! Case files check these literals, so they do not depend on the seed.
+//! The contents do not depend on the seed.
 
 use super::{filler, Entry};
 use std::collections::BTreeSet;
@@ -134,7 +134,7 @@ pub fn planted() -> Vec<Entry> {
     v.sort_by(|a, b| a.path.cmp(&b.path));
     v
 }
-/// CSV larger than the 64 KiB read cap.
+/// CSV of 9000 rows, 126,010 bytes, above the 64 KiB read cap.
 fn export_full() -> String {
     let mut out = String::from("row,value\n");
     for i in 0..9000 {

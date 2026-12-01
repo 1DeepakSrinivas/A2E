@@ -1,7 +1,7 @@
 //! Default format for models without their own adapter: a JSON call between `<tool_call>` tags.
 //!
-//! Most recent instruction-tuned GGUF models use this form in their chat template. The server
-//! renders the tools through that template, so only the call syntax and the end markers are fixed here.
+//! The server renders the tools through the model's chat template; this file fixes only the call
+//! syntax and the end markers.
 
 use super::{Call, ModelFormat};
 use anyhow::{Context, Result};

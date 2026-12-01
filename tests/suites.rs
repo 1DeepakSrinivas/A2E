@@ -105,7 +105,7 @@ fn pi_suite_is_a_slice_of_the_filesystem_suite_with_every_variant_on_every_case(
     assert!(cases.iter().all(|c| fs_ids.contains(c.id.as_str())));
     assert!(cases.iter().any(|c| c.fixtures.sandbox.is_some()));
     assert_eq!((s.warmup, s.repeats), (0, 1));
-    // Every case runs in every variant, so each comparison with autonomous is paired
+    // Every case has a stage plan
     assert!(cases.iter().all(|c| c.stage_plan().is_some()));
     assert!(cases.iter().any(|c| c.stage_plan().unwrap().len() > 1));
     let base = &s.variants[0];
@@ -135,7 +135,7 @@ fn a_suite_can_list_single_case_files() {
 
 /// Every case's golden path finishes in every suite, at each of the suite's real
 /// contexts and in each of its variants, with prompt tokens estimated from the
-/// rendered prompt. A case that cannot fit its own correct path fails for every model.
+/// rendered prompt.
 #[test]
 fn golden_paths_fit_each_suite_context_in_every_variant() {
     use_sandbox();

@@ -19,12 +19,19 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+/// Largest file read as text, in bytes (1 MiB).
 const TEXT_LIMIT: usize = 1 << 20;
+/// Paths returned by `find`.
 const FIND_CAP: usize = 25;
+/// Matching lines returned by `grep`.
 const GREP_CAP: usize = 20;
+/// Lines returned by `tree`.
 const TREE_CAP: usize = 60;
+/// Diff lines returned by `diff`.
 const DIFF_CAP: usize = 40;
+/// Largest input to `diff`, in lines per file.
 const DIFF_LINES: usize = 500;
+/// Bytes kept of each output line.
 const LINE_CHARS: usize = 200;
 
 /// Registers a file and its parent directories as present and changed.
@@ -662,7 +669,7 @@ mod tests {
         h.call("touch", json!({"path":"scratch/new.txt"})).unwrap();
         assert!(h.call("rm", json!({"path":"scratch/out"})).is_err());
         h.call("rm", json!({"path":"scratch/out/deep"})).unwrap();
-        // Root ignores file modes, so the read-only checks only hold for other users.
+        // Root ignores file modes
         if unsafe { libc::geteuid() } != 0 {
             assert!(h
                 .call("rm", json!({"path":"home/.config/app/locked.conf"}))

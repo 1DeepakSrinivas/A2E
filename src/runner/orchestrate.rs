@@ -84,7 +84,7 @@ pub struct RunOptions {
     pub allow_missing_model: bool,
 }
 
-/// Commit and tree state of the checkout, so a result can be traced to its code.
+/// Commit and dirty state of the checkout; null fields when git is unavailable.
 pub(super) fn git_state() -> Value {
     let git = |args: &[&str]| {
         std::process::Command::new("git")
@@ -100,13 +100,13 @@ pub(super) fn git_state() -> Value {
     json!({"sha":String::from_utf8_lossy(&head.stdout).trim(),"dirty":dirty})
 }
 
-/// Hash of the inference binary; null when it cannot be read, which `launch` reports later.
+/// Hash of the inference binary; null when it cannot be read.
 pub(super) fn llama_server_hash(config: &Config) -> Value {
     crate::hash_file(&config.resolve(&config.settings.llama.server))
         .map_or(Value::Null, |h| json!(h))
 }
 
-/// Version of the study definition layout, bumped when its fields change.
+/// Version of the study definition layout.
 pub(super) const DEFINITION_SCHEMA: u32 = 1;
 
 /// Everything a study run reads, plus the stores it writes to.
@@ -162,7 +162,6 @@ enum Flow {
 
 /// Fails before any work, with every problem in one error, when a model file or
 /// the llama-server binary is missing or the binary is not the pinned commit.
-/// Without this a setup slip fails every attempt of a group one by one.
 pub fn preflight(config: &Config, suite: &Suite, options: RunOptions) -> Result<()> {
     let mut problems = Vec::new();
     let mut servers = BTreeSet::new();
@@ -235,7 +234,7 @@ fn artifacts(config: &Config, suite: &Suite) -> Result<BTreeMap<String, Value>> 
     Ok(artifacts)
 }
 
-/// The study definition. Its hash is the study id, so anything that changes results belongs here.
+/// The study definition; its hash is the study id.
 fn definition(
     config: &Config,
     suite: &Suite,
@@ -421,7 +420,7 @@ impl Study<'_> {
         let attempt = self.resume.next_attempt(&self.id, &key);
         let stalled = self.suite.budget.stall_attempts > 0
             && group.stalled >= self.suite.budget.stall_attempts;
-        // A stall can be one wedged server, so give a fresh one a chance before skipping
+        // Restart the server once before skipping a stalled group
         if stalled && !group.restarted && group.launched.is_ok() {
             eprintln!("warning: model stalled; restarting the inference server once");
             drop(std::mem::replace(
@@ -452,7 +451,8 @@ impl Study<'_> {
         Ok(Flow::Continue)
     }
 
-    /// A busy slot defers the cache erase, so wait for it or start a clean server.
+    /// Waits for a busy slot and erases the cache, or restarts the server when it does not
+    /// become idle.
     fn ensure_idle_server(&mut self, group: &mut Group) -> Result<()> {
         let ready = group.launched.as_ref().is_ok_and(|(server, _)| {
             (!group.busy || server.client.settle(settle()))
@@ -472,7 +472,7 @@ impl Study<'_> {
         Ok(())
     }
 
-    /// Runs the task, turning any error into an outcome so the attempt is still recorded.
+    /// Runs the task and turns any error into an outcome.
     fn execute(&self, group: &Group, job: &Job, dir: &Path, skip: bool) -> Outcome {
         let result = match &group.launched {
             _ if skip => Err(HarnessError::ModelStalled {

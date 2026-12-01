@@ -397,7 +397,8 @@ parts.
    sees, so wording changes can be tried without rebuilding.
 
 Then list the tool in a case's `tools.allowed`. Run `a2e tools validate`
-to check that every definition has a handler and a valid schema. A tool that keeps
+to check that every definition has a handler and a valid schema. A new domain module is
+also listed in `registry` in `src/tools/mod.rs`. A tool that keeps
 state in a new domain also needs `initialize` and `snapshot` functions in its module,
 listed in `Builtins::initialize` and `Builtins::snapshot` in `src/tools/mod.rs`. Keep handlers
 bounded in time and output, because the harness stops an attempt when a call

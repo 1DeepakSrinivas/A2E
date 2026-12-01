@@ -16,7 +16,9 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// Rows returned by a query or lookup.
 const ROW_CAP: usize = 20;
+/// Longest a query may run (500 ms).
 const QUERY_TIME: Duration = Duration::from_millis(500);
 
 pub struct Db {

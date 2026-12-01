@@ -50,9 +50,12 @@ pub struct ToolEntry {
     pub turn: usize,
     pub tool: String,
     pub arguments: Value,
+    /// The call was allowed and its arguments fit the schema.
     pub valid: bool,
+    /// The tool ran and returned a result within its time limit.
     pub ok: bool,
     pub validate_ms: f64,
+    /// Tool run time in ms.
     pub ms: f64,
     pub output_bytes: usize,
     pub output: Option<String>,
