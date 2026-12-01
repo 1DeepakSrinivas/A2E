@@ -33,7 +33,7 @@ pub struct Sample {
     pub minor_faults: Option<u64>,
     pub major_faults: Option<u64>,
 }
-/// Samples kept per interval; summary statistics still cover every sample.
+/// Peak, total and summary resource figures for one monitored run.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Resources {
     pub harness_peak_bytes: u64,
@@ -49,6 +49,7 @@ pub struct Resources {
     pub power_scope: String,
     pub sample_count: u64,
     pub memory_exceeded: bool,
+    /// Samples in order, at most `advanced.max_samples` per monitor; the summary figures cover every sample.
     #[serde(skip)]
     pub series: Vec<Sample>,
 }
@@ -100,6 +101,7 @@ fn disk_swap_from(table: &str) -> u64 {
         })
         .sum()
 }
+/// Minor and major page faults of `pid` from `/proc`; `None` where `/proc` is missing.
 pub fn fault_counts(pid: u32) -> Option<(u64, u64)> {
     let s = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let rest = s.rsplit_once(')')?.1.split_whitespace().collect::<Vec<_>>();
@@ -141,7 +143,6 @@ fn cpu_time_ms(_pid: u32) -> Option<u64> {
     None
 }
 const PI_MODEL_SCOPE: &str = "modeled: Joular rbp3b+1.3 polynomial of whole-system CPU usage; not measured, error unknown on this unit";
-// Joular rbp3b+1.3 CPU model (ODbL): watts = intercept + sum(c[i] * usage^(i+1)), usage in 0 to 1
 const PI_MODEL_INTERCEPT: f64 = 2.484_396_997_449_118_2;
 const PI_MODEL_COEFFICIENTS: [f64; 9] = [
     2.933542,
@@ -154,6 +155,8 @@ const PI_MODEL_COEFFICIENTS: [f64; 9] = [
     -60432.910139,
     14053.677709,
 ];
+/// Joular rbp3b+1.3 CPU model (ODbL): `watts = intercept + sum(c[i] * usage^(i+1))`, with usage
+/// clamped to 0 to 1.
 fn pi_model_watts(usage: f64) -> f64 {
     let u = usage.clamp(0., 1.);
     PI_MODEL_INTERCEPT
@@ -390,7 +393,7 @@ impl Drop for Power {
         if self.root {
             crate::process::kill_group(&mut self.child);
         } else {
-            // sudo relays SIGTERM to the root child; SIGKILL would orphan it
+            // SIGTERM to sudo, which relays it to the root child
             // SAFETY: Numeric PID of the managed sudo child
             unsafe {
                 libc::kill(self.child.id() as i32, libc::SIGTERM);
@@ -463,7 +466,7 @@ impl Monitor {
                 let last = done.load(Ordering::Relaxed);
                 system.refresh_memory();
                 system.refresh_processes(ProcessesToUpdate::Some(&pids), true);
-                // CPU usage needs two refreshes, so the first sample has no modeled power
+                // The first refresh primes CPU usage; that sample has no modeled power
                 let usage = modeled.then(|| {
                     system.refresh_cpu_usage();
                     let ready = std::mem::replace(&mut cpu_primed, true);

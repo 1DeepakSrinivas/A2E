@@ -1,6 +1,6 @@
 //! Deterministic workspace tree for file tasks: generate, hash, verify, and copy per attempt.
 //!
-//! The base image is read-only input; each attempt works on its own copy.
+//! Each attempt works on its own copy of the base image.
 
 mod facts;
 mod filler;
@@ -15,7 +15,9 @@ use std::{
     time::{Duration, SystemTime},
 };
 
+/// Generator version written to the manifest; `verify` rejects a sandbox with another.
 pub const VERSION: u32 = 1;
+/// Seed used when none is given.
 pub const DEFAULT_SEED: u64 = 1;
 /// 2026-01-01T00:00:00Z in seconds since the epoch; file ages count from here.
 const BASE_EPOCH: u64 = 1_767_225_600;
@@ -28,7 +30,8 @@ pub fn default_dir() -> PathBuf {
     )
 }
 
-/// Folder for task workspaces from `A2E_SANDBOX_TMP`, else `host.sandbox_tmp`; none when both are empty.
+/// Folder for task workspaces from `A2E_SANDBOX_TMP`, else `host.sandbox_tmp`; none when the
+/// variable is unset and the setting is empty.
 pub fn tmp_dir() -> Option<PathBuf> {
     std::env::var_os("A2E_SANDBOX_TMP")
         .map(PathBuf::from)
@@ -42,6 +45,7 @@ pub enum Kind {
     Dir,
     File {
         data: Vec<u8>,
+        /// Modified time, in seconds after `BASE_EPOCH`.
         age_secs: u64,
         readonly: bool,
     },
@@ -57,6 +61,7 @@ impl Entry {
             kind: Kind::Dir,
         }
     }
+    /// A file whose modified time is `age_days` days after `BASE_EPOCH`.
     pub fn file(path: &str, data: impl Into<Vec<u8>>, age_days: u64) -> Self {
         Self {
             path: path.into(),

@@ -46,7 +46,7 @@ pub(super) fn remaining(deadline: Instant, max: u64) -> Result<Duration> {
     }
     Ok(d.min(Duration::from_secs(max)))
 }
-/// Bytes of a tool result kept on the attempt record for the judge.
+/// Bytes of a tool result kept on the attempt record.
 pub(super) const TOOL_OUTPUT_BYTES: usize = 4096;
 pub(super) fn truncate(text: &str, max: usize) -> &str {
     let mut end = text.len().min(max);
@@ -179,7 +179,6 @@ impl Attempt<'_> {
         Ok(())
     }
     /// The task, followed in the stable guided mode by the whole workflow.
-    /// The plan is given once so that later calls only append to the prompt.
     fn user_prompt(&self) -> String {
         let prompt = &self.x.case.scope.prompt;
         if self.x.variant.mode != Mode::GuidedStable {
@@ -202,7 +201,7 @@ impl Attempt<'_> {
         }
         if variant.mode == Mode::Guided {
             if let Some(s) = self.stages.get(self.stage) {
-                // Stage instructions in the system message to preserve tool turn order
+                // Stage instructions go in the system message
                 let system = messages[0]["content"].as_str().unwrap_or_default();
                 messages[0]["content"] = json!(format!(
                     "{system}\nCurrent workflow stage: {}",
@@ -293,7 +292,8 @@ impl Attempt<'_> {
         self.turn.parse_ms = t.elapsed().as_secs_f64() * 1000.;
         action
     }
-    /// One repair allowance shared across parse and argument errors.
+    /// Records a parse failure and asks for a corrected call while repairs remain.
+    /// Argument errors do not use a repair.
     fn parse_failed(&mut self, error: &anyhow::Error, truncated: bool) -> Step {
         self.turn.parse_status = if truncated {
             ParseStatus::Truncated
@@ -438,7 +438,7 @@ impl Attempt<'_> {
         let text = output.to_string();
         entry.output_truncated = text.len() > TOOL_OUTPUT_BYTES;
         entry.output = Some(truncate(&text, TOOL_OUTPUT_BYTES).to_string());
-        // Retrying a failed call is recovery, not a loop
+        // A failed call resets the repeat count
         if !executed {
             self.last_call = None;
             self.repeats = 0;
@@ -505,7 +505,7 @@ impl Attempt<'_> {
                 Ok(Step::Stop) => break,
                 Ok(Step::Next) => {}
                 Err(e) => {
-                    // Score what was done before the limit, so the run still has checks
+                    // Score what was done before the limit
                     self.score_partial();
                     return Err(e);
                 }

@@ -195,7 +195,7 @@ fn dry_run_flow(config_path: &Path) -> Result<()> {
     print_json(&run::run(config_path, &args, Default::default())?)
 }
 
-/// Prints the attempt count per suite and the total, so the choice is clear before starting.
+/// Prints the attempt count per suite and the total.
 fn print_summary(config_path: &Path, args: &session::StartArgs, picked: &Last) -> Result<()> {
     let mut total = 0;
     for s in &picked.suites {

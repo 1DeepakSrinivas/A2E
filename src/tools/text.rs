@@ -8,6 +8,7 @@ use anyhow::{bail, Context, Result};
 use regex::RegexBuilder;
 use serde_json::{json, Value};
 
+/// Rows returned by a filter.
 const ROW_LIMIT: usize = 20;
 
 /// Value at a dotted path; numeric segments index arrays.

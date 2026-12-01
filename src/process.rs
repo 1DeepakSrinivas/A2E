@@ -5,7 +5,8 @@
 use anyhow::{bail, Result};
 use std::{io::BufRead, process::Child};
 
-/// Bounded read of one newline-terminated line.
+/// Reads one newline-terminated line of at most `max` bytes. `None` at end of input; an error
+/// for an incomplete last line or a longer line.
 pub fn line(reader: &mut impl BufRead, max: usize) -> Result<Option<Vec<u8>>> {
     let mut out = Vec::new();
     loop {

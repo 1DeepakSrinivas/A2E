@@ -37,7 +37,7 @@ fn unquote(value: &str) -> String {
 }
 
 /// Sets every variable in the file that is not already set. A missing file is not an error.
-/// Call before any thread starts, because it changes the process environment.
+/// Call before any thread starts.
 pub fn load(path: &Path) -> Result<()> {
     let text = match std::fs::read_to_string(path) {
         Ok(t) => t,
@@ -59,6 +59,7 @@ pub fn load_only(path: &Path, keys: &[&str]) -> Result<()> {
 /// Variables the runner takes from the file named by `A2E_RESULTS_ENV`.
 const RESULTS_KEYS: [&str; 2] = ["WORKER_URL", "WRITE_TOKEN"];
 
+/// True when `A2E_LOCAL` is `1`.
 pub fn local_only() -> bool {
     std::env::var_os("A2E_LOCAL").is_some_and(|value| value == "1")
 }

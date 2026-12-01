@@ -93,8 +93,7 @@ impl Inference {
         .context("cache_reset_failed")?;
         Ok(())
     }
-    /// Waits until no slot is processing. The server defers a cache erase while a slot is
-    /// busy, and a call that timed out keeps running until its current batch ends.
+    /// Waits until no slot is processing, for at most `limit`; true when the slots are idle.
     pub fn settle(&self, limit: Duration) -> bool {
         let deadline = Instant::now() + limit;
         loop {
@@ -141,8 +140,7 @@ impl Inference {
         })
     }
 }
-/// Prompt length and the part of it reused from the slot cache.
-/// `tokens_cached` is the slot's size after generation, not a reuse count, so it is not read.
+/// Prompt length and the part of it reused from the slot cache, from `prompt_n` and `cache_n`.
 fn prompt_counts(raw: &Value) -> (Option<u64>, Option<u64>) {
     let t = &raw["timings"];
     let fresh = t["prompt_n"].as_u64();

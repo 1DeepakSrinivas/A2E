@@ -1,8 +1,4 @@
 //! The `Check` enum read from case files, and the trait every check kind implements.
-//!
-//! To add a check kind: write a struct that implements `CheckKind` in `checks/`, then add one
-//! variant here and one line in `Check::kind`. The match has no catch-all arm, so the compiler
-//! points at anything missed.
 
 use super::{
     checks::{

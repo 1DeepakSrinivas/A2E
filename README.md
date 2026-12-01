@@ -74,6 +74,8 @@ Results are saved under `results`. Judging, scoring and reports live in the A2E-
 
 ## Which document to read
 
+The guides in `docs/` cover setting up, running and extending A2E.
+
 | I want to | Read |
 |---|---|
 | Set up a device, run in tmux, resume, upload, or fix a problem | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
@@ -82,3 +84,15 @@ Results are saved under `results`. Judging, scoring and reports live in the A2E-
 | Know how the study measures things | [docs/REPORT.md](docs/REPORT.md) |
 | See the research question and hypotheses | [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) |
 | Check a source, tool or dataset | [REFERENCES.md](REFERENCES.md) |
+
+## Implementation reference
+
+The API reference is built from the comments in the source and covers how each module works.
+Build and open it with:
+
+```sh
+cargo doc --lib --no-deps --document-private-items --open
+```
+
+The output is `target/doc/a2e/index.html`. The `cli` module is part of the binary, so the
+reference covers the library modules only.

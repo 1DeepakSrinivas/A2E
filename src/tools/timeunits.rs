@@ -80,7 +80,7 @@ enum Dimension {
     Data,
     Temperature,
 }
-/// Dimension and factor to the base unit (m, kg, B); temperature units have no factor.
+/// Dimension and factor to the base unit (m, kg, B); temperature units get 1.0, which is unused.
 fn unit(name: &str) -> Option<(Dimension, f64)> {
     use Dimension::*;
     Some(match name.to_lowercase().as_str() {

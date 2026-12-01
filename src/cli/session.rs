@@ -1,7 +1,6 @@
 //! Runs in detached tmux sessions: start, attach, monitor, status, logs and stop.
 //!
-//! One suite runs in `a2e-<suite>`. Several run one after another in `a2e-queue`, because only one
-//! run can hold the runtime lock.
+//! One suite runs in `a2e-<suite>`. Several run one after another in `a2e-queue`.
 
 use super::run::{self, SelectArgs};
 use a2e::config::Config;
@@ -130,8 +129,8 @@ pub fn session_name(suites: &[String]) -> String {
     }
 }
 
-/// Variables forwarded to the tmux session: every `A2E_` setting, `HF_ENDPOINT` and `PATH`. Secrets are
-/// left out because they would show in the process list; the run reads them from `.env`.
+/// Variables forwarded to the tmux session: every `A2E_` setting, `HF_ENDPOINT` and `PATH`.
+/// Secrets are left out; the run reads them from `.env`.
 fn forwarded_env() -> Vec<String> {
     let mut vars: Vec<String> = std::env::vars()
         .filter(|(k, _)| k.starts_with("A2E_") || k == "HF_ENDPOINT" || k == "PATH")
@@ -150,7 +149,7 @@ fn queue_command(
     args: &StartArgs,
     local: bool,
 ) -> Vec<String> {
-    // tmux starts the command with its server's environment, so pass the settings explicitly.
+    // Pass the settings to the tmux command explicitly
     let mut command = vec!["env".to_string()];
     command.extend(forwarded_env());
     command.push(exe.to_string_lossy().into_owned());
@@ -338,7 +337,7 @@ pub fn monitor(name: &str) -> Result<Value> {
     let user = std::env::var("USER")
         .or_else(|_| std::env::var("LOGNAME"))
         .context("USER is not set")?;
-    // Ask for the sudo password here, while the terminal is still ours
+    // Ask for the sudo password before the console opens
     if !Command::new("sudo").arg("-v").status()?.success() {
         bail!("monitor needs sudo to open the console");
     }

@@ -7,7 +7,9 @@ use crate::fixtures::{Fixtures, Note, Todo};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 
+/// Entries per store: keys, notes or todos.
 const MAX_ITEMS: usize = 64;
+/// Largest text field, in bytes.
 const MAX_TEXT: usize = 512;
 
 fn text<'a>(a: &'a Value, key: &str) -> Result<&'a str> {

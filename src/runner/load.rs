@@ -111,7 +111,6 @@ pub(super) fn launch(
     Ok((launched, load_id))
 }
 /// Warns when the model file cannot stay in the page cache next to the reserve.
-/// A mapped model that does not fit is paged from storage on every token.
 pub(super) fn warn_if_tight(config: &Config, model: &crate::config::Model) {
     let Ok(file) = std::fs::metadata(config.model_path(model)) else {
         return;

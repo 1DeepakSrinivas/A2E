@@ -166,7 +166,7 @@ impl Config {
     }
     pub fn load(path: &Path) -> Result<Self> {
         let dir = path.parent().unwrap_or(Path::new("."));
-        // Resolved once, so the paths a run uses do not depend on the shell's folder
+        // Parent of the canonical config folder
         let root = std::fs::canonicalize(dir)
             .ok()
             .and_then(|d| d.parent().map(Path::to_path_buf))
@@ -343,7 +343,7 @@ pub enum Mode {
     #[default]
     Autonomous,
     Guided,
-    /// Guided with a prompt prefix that never changes, so the prompt cache survives every stage.
+    /// Guided with a prompt prefix that stays the same across stages.
     GuidedStable,
 }
 impl Mode {
@@ -409,7 +409,7 @@ pub struct Suite {
     pub seed: u64,
     #[serde(default)]
     pub budget: Budget,
-    /// Names from `configs/variants.toml`, placed before the inline variants.
+    /// Names from `variants.toml` in the folder above the suite file, placed before the inline variants.
     #[serde(default, skip_serializing)]
     pub use_variants: Vec<String>,
     #[serde(default)]

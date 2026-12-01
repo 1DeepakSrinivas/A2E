@@ -1,6 +1,4 @@
 //! Every setting a user can change, with the layers that supply them.
-//!
-//! Defaults equal the values that were hard-coded before this module existed, so runs stay comparable.
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -85,7 +83,7 @@ pub struct Llama {
     pub parallel: usize,
     pub batch_size: usize,
     pub ubatch_size: usize,
-    /// Host-memory prompt cache in MiB. The server default of 8 GiB grows memory between tasks.
+    /// Host-memory prompt cache in MiB.
     pub cache_ram: u64,
     pub jinja: bool,
     pub special: bool,
@@ -130,7 +128,9 @@ impl Default for Llama {
     }
 }
 impl Llama {
-    /// The server command line for one model load. Flags at their server default are not passed.
+    /// The server command line for one model load. `--jinja`, `--special`, `--no-context-shift`,
+    /// `--flash-attn`, `--cache-type-k`, `--cache-type-v`, `--mlock`, `--no-mmap` and
+    /// `--chat-template` are passed only when their setting differs from the server default.
     pub fn args(&self, model: &Path, ctx: usize, slots: &Path) -> Vec<String> {
         let mut a: Vec<String> = Vec::new();
         let mut put = |flag: &str, value: String| {
@@ -216,7 +216,7 @@ impl Default for Host {
     }
 }
 
-/// Rare limits. The defaults are the old constants.
+/// Rare limits.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Advanced {
@@ -466,7 +466,8 @@ impl Layers {
     }
 }
 
-/// `A2E_<SECTION>_<KEY>` variables as a settings layer, for example `A2E_LIMITS_MEMORY_MB`, plus the older names.
+/// `A2E_<SECTION>_<KEY>` variables as a settings layer, for example `A2E_LIMITS_MEMORY_MB`, plus
+/// `A2E_MODELS_DIR`, `A2E_OUTPUT_DIR`, `A2E_LLAMA_SERVER`, `A2E_SANDBOX` and `A2E_SANDBOX_TMP`.
 pub fn env_layer() -> toml::Value {
     let mut v = toml::Value::Table(Default::default());
     let sections = ["limits", "sampling", "llama", "host", "advanced"];

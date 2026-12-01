@@ -8,8 +8,11 @@ use anyhow::{bail, Result};
 use serde_json::{json, Value};
 use std::path::{Component, Path, PathBuf};
 
+/// Largest file read, in bytes (64 KiB).
 const READ_LIMIT: usize = 65536;
+/// Largest single write, in bytes (4 KiB).
 const WRITE_LIMIT: usize = 4096;
+/// Bytes one attempt may write in total (256 KiB).
 const QUOTA: usize = 262_144;
 
 pub fn safe_path(root: &Path, name: &str) -> Result<PathBuf> {

@@ -48,7 +48,7 @@ pub enum ConfigCommand {
     Init,
 }
 
-/// Settings commands; layers are explained in docs/CONFIG.md.
+/// Runs a `config` subcommand on the settings layers.
 pub fn config(path: &Path, command: &ConfigCommand) -> Result<Value> {
     match command {
         ConfigCommand::Check => {
@@ -229,7 +229,7 @@ fn model_report(
     let path = c.model_path(m);
     let mut item = json!({"id":m.id,"path":path,"source":m.source,"revision":m.revision,"quant":m.quant,"exists":path.exists()});
     if let Ok(file) = std::fs::metadata(&path) {
-        // Weights are mapped from the file and must stay in the page cache while the model runs
+        // Headroom in MiB: available memory minus the weights file and `reserve_mb`
         let (weights, available) = (file.len() >> 20, a2e::measure::available_memory() >> 20);
         let headroom = available as i64 - weights as i64 - c.settings.limits.reserve_mb as i64;
         item["memory"] = json!({
@@ -254,7 +254,8 @@ fn model_report(
     Ok(item)
 }
 
-/// Loads the model once and asks for a single `final_answer` call.
+/// Loads the model once, asks for a single `final_answer` call, then renders a turn with an
+/// `ls` call and its result through the chat template and writes it to `template.txt`.
 fn probe_model(
     c: &Config,
     m: &a2e::config::Model,
@@ -288,8 +289,7 @@ fn probe_model(
         Duration::from_secs(a2e::settings::active().advanced.inference_timeout_s),
     )?;
     let parsed = adapter.parse_generation(&response.text, response.raw["stopping_word"].as_str());
-    // A full turn as an attempt sends it, so the template's handling of the system message,
-    // the tool list, an earlier call and its result can be read
+    // Render a second turn with a system message, the tool list, an `ls` call and its result
     let ls = a2e::config::ToolSpec {
         name: "ls".into(),
         description: "List the entries of a directory.".into(),

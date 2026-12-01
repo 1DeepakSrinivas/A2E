@@ -14,6 +14,8 @@ pub enum HarnessError {
 }
 
 impl HarnessError {
+    /// `Interrupted` for an interrupt, `InfrastructureFailure` for a stalled model, else
+    /// `ResourceLimit`.
     pub fn status(&self) -> Status {
         match self {
             Self::Interrupted => Status::Interrupted,
