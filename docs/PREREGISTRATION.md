@@ -118,3 +118,9 @@ How the measures and the decision rules are computed:
 
 - Every model on every device runs with an 8-bit context cache (`--cache-type-k q8_0 --cache-type-v q8_0`) and flash attention on, instead of a 16-bit cache with flash attention left to the server. At 2048 tokens the 16-bit cache of Qwen3-0.6B is about 230 MB, which put the model over the 1024 MiB limit while it loaded on the Mac. The 8-bit cache is about half that size. It can change the generated text slightly, so it applies to all three models alike.
 - One request slot (`--parallel 1`) and the batch sizes (`--batch-size 128 --ubatch-size 64`) are unchanged; they were already the smallest settings in use.
+
+### 2026-12-01, Pi memory reserve and zram
+
+- On the Pi, `limits.reserve_mb` is 48 MiB instead of 128, set in the host file. LFM2.5-1.2B has about 664 MiB of weights, and with the 128 MiB reserve it did not fit the 1 GB Pi at context 2048. Other devices keep 128.
+- zram swap is allowed on the Pi. Disk swap is still refused. The run records `disk_swap_bytes` and `swap_total_bytes` so a zram run is labelled. The mapped weights are file pages and zram does not compress them, so it only frees memory held by other processes.
+- The context stays 2048 and the weights and cache types are unchanged.

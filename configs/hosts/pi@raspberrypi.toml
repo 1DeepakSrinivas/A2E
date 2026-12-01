@@ -1,0 +1,3 @@
+# Settings for user pi on host raspberrypi. Overrides configs/models.toml and configs/settings.toml; configs/local.toml overrides this.
+[limits]
+reserve_mb = 48
